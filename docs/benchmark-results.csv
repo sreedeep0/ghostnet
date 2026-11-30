@@ -1,0 +1,5 @@
+scenario,nodes,sent,delivered,ratio,mean_virtual_latency_ms,mean_hops,transfers,drops,repeat_or_rejections,peak_queue,envelope_frame_bytes
+opposite,10,10,10,1.000,600.0,3.00,780,93,507,20,574652
+opposite,25,25,25,1.000,848.0,4.00,4440,531,2709,50,3281127
+opposite,50,50,0,0.000,0.0,0.00,13802,1662,10220,29,12180570
+within_hop_budget,50,50,50,1.000,858.0,4.00,18883,2250,13138,56,14517240

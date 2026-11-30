@@ -1,0 +1,9 @@
+# Security model
+
+A device has an RSA-2048 encryption key pair and an ECDSA P-256 signing key pair. Its fingerprint is the SHA-256 hash of both public keys in the contact-card key encoding. Verify the entire fingerprint through a trusted channel before adding the card. A new key pair produces a new fingerprint and a separate identity. Contact cards never overwrite existing keys by display name. A remembered Bluetooth device that presents a different fingerprint raises a warning. Compare the new fingerprint before accepting the identity.
+
+Each message uses a fresh AES-256-GCM key and nonce. The key is wrapped for the recipient with RSA-OAEP using SHA-256 and MGF1-SHA-256. The immutable header is authenticated as associated data and ECDSA covers the header and encoded payload. Forwarders handle the signed envelope and lack the recipient’s private key. Signed link challenges prove key possession, and signed receipts bind delivery to the original UUID and intended recipient. The code uses the platform’s cryptographic primitives.
+
+Android Keystore holds the local AES-GCM vault key, which encrypts the stored private keys and chat text. The software RSA path permits explicit OAEP parameters on supported Android versions. Private keys are available in app memory during operation. Public keys, contact names, fingerprints, timestamps, delivery states, packet lengths and routing metadata can remain visible locally or to relays. This protocol provides no forward secrecy, traffic anonymity or independent security audit.
+
+Contact blocking, bounded queues, expiry, packet-size checks and link limits reduce resource use and unsolicited messages. The recipient rejects private messages from unverified authors. Relays can drop, delay or duplicate packets, advertise misleading inventories or rewrite hop metadata. An authenticated recipient receipt is cryptographically distinct from an inventory report.
