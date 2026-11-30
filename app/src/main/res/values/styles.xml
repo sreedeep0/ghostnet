@@ -12,8 +12,7 @@
         <item name="colorOnSecondaryContainer">#193426</item>
         <item name="android:windowBackground">?attr/colorSurface</item>
         <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">#303733</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
