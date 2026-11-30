@@ -43,6 +43,11 @@ jobs:
           name: ghostnet-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Free space for the emulator data image
+        run: |
+          ndk_version="$(basename "$ANDROID_NDK_LATEST_HOME")"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --uninstall "ndk;$ndk_version"
+          df -h "$ANDROID_HOME"
       - name: Enable access to emulator acceleration
         run: |
           sudo chgrp "$(id -gn)" /dev/kvm
@@ -56,7 +61,7 @@ jobs:
           arch: x86_64
           avd-name: ghostnet-ci
           emulator-boot-timeout: 240
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 4096
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           disable-animations: true
           script: |
             ./gradlew --no-daemon :app:connectedDebugAndroidTest
