@@ -282,6 +282,7 @@ final class Screens {
         toggle("Reconnect to paired peers", model.reconnect, enabled -> activity.preference("autoReconnect", enabled));
         toggle("Restrict incoming links to remembered peers", model.restrictLinks,
                 enabled -> activity.preference("restrictLinks", enabled));
+        item("Theme", null, activity::theme);
         item("Diagnostics", null, () -> activity.page(DIAGNOSTICS, null));
         item("Clear older chat history", null, activity::clearOldHistory);
     }

@@ -16,6 +16,7 @@ import android.text.InputFilter;
 import android.widget.EditText;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
@@ -45,10 +46,31 @@ public final class MainActivity extends AppCompatActivity {
     interface Operation { void run() throws IOException, GeneralSecurityException; }
 
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
         runtime = GhostRuntime.from(this);
+        getDelegate().setLocalNightMode(runtime.prefs.getInt("theme", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+        super.onCreate(state);
         screens = new Screens(this);
-        screens.layout(CHATS, null);
+        page = state != null && state.getInt("page") == SETTINGS ? SETTINGS : CHATS;
+        screens.layout(page, null);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putInt("page", page);
+        super.onSaveInstanceState(state);
+    }
+
+    void theme() {
+        int[] options = {AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+                AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES};
+        int saved = runtime.prefs.getInt("theme", options[0]);
+        int selected = saved == options[1] ? 1 : saved == options[2] ? 2 : 0;
+        new MaterialAlertDialogBuilder(this).setTitle("Theme")
+                .setSingleChoiceItems(new String[] {"System", "Light", "Dark"}, selected, (dialog, which) -> {
+                    runtime.prefs.edit().putInt("theme", options[which]).apply();
+                    dialog.dismiss();
+                    getDelegate().setLocalNightMode(options[which]);
+                })
+                .setNegativeButton("Cancel", null).show();
     }
 
     @Override public void onStart() {

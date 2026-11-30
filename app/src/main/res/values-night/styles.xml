@@ -1,0 +1,18 @@
+<resources>
+    <style name="Theme.GhostNet" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#ADCEB9</item>
+        <item name="colorOnPrimary">#183024</item>
+        <item name="colorSurface">#131514</item>
+        <item name="colorOnSurface">#E8EDE9</item>
+        <item name="colorSurfaceVariant">#252A27</item>
+        <item name="colorOnSurfaceVariant">#BDC8C0</item>
+        <item name="colorOutlineVariant">#3B443E</item>
+        <item name="colorSecondaryContainer">#355345</item>
+        <item name="colorOnSecondaryContainer">#EEF9F2</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
