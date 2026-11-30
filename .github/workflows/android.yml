@@ -31,6 +31,11 @@ jobs:
           java -cp out/core net.ghostnet.core.MeshChecks benchmark | tee out/benchmarks.csv
       - name: Test, lint and build
         run: ./gradlew --no-daemon :core:verifyMesh :app:lintDebug :app:assembleDebug
+      - name: Verify APK signature and record checksum
+        run: |
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose "$apk"
+          sha256sum "$apk"
       - uses: actions/upload-artifact@v4
         with:
           name: ghostnet-debug

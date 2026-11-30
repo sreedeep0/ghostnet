@@ -157,44 +157,49 @@ public final class MeshChecks {
     }
 
     private static void benchmark() throws Exception {
-        System.out.println("nodes,sent,delivered,ratio,mean_virtual_latency_ms,mean_hops,transfers,drops,repeat_or_rejections,peak_queue,envelope_frame_bytes");
-        for (int size : new int[] {10, 25, 50}) {
-            NetworkSimulation mesh = new NetworkSimulation(20261130L);
-            for (int i = 0; i < size; i++) mesh.node("Node " + i);
+        System.out.println("scenario,nodes,sent,delivered,ratio,mean_virtual_latency_ms,mean_hops,transfers,drops,repeat_or_rejections,peak_queue,envelope_frame_bytes");
+        benchmarkCase("opposite", 10, 5);
+        benchmarkCase("opposite", 25, 12);
+        benchmarkCase("opposite", 50, 25);
+        benchmarkCase("within_hop_budget", 50, 12);
+    }
+
+    private static void benchmarkCase(String scenario, int size, int offset) throws Exception {
+        NetworkSimulation mesh = new NetworkSimulation(20261130L);
+        for (int i = 0; i < size; i++) mesh.node("Node " + i);
+        for (int i = 0; i < size; i++) {
+            for (int step : new int[] {1, 3}) mesh.connect(mesh.nodes.get(i), mesh.nodes.get((i + step) % size));
+        }
+        List<UUID> ids = new ArrayList<>();
+        List<Node> recipients = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            Node from = mesh.nodes.get(i);
+            Node to = mesh.nodes.get((i + offset) % size);
+            mesh.trust(from, to);
+            ids.add(from.router.send(to.identity.peer, "Sample message " + i));
+            recipients.add(to);
+        }
+        mesh.conditions(0.12, 100, false);
+        long started = mesh.now, totalLatency = 0;
+        int delivered = 0, totalHops = 0;
+        boolean[] recorded = new boolean[size];
+        for (int round = 0; round < 25; round++) {
+            mesh.round(100);
             for (int i = 0; i < size; i++) {
-                for (int step : new int[] {1, 3}) mesh.connect(mesh.nodes.get(i), mesh.nodes.get((i + step) % size));
-            }
-            List<UUID> ids = new ArrayList<>();
-            List<Node> recipients = new ArrayList<>();
-            for (int i = 0; i < size; i++) {
-                Node from = mesh.nodes.get(i);
-                Node to = mesh.nodes.get((i + size / 2) % size);
-                mesh.trust(from, to);
-                ids.add(from.router.send(to.identity.peer, "Sample message " + i));
-                recipients.add(to);
-            }
-            mesh.conditions(0.12, 100, false);
-            long started = mesh.now, totalLatency = 0;
-            int delivered = 0, totalHops = 0;
-            boolean[] recorded = new boolean[size];
-            for (int round = 0; round < 25; round++) {
-                mesh.round(100);
-                for (int i = 0; i < size; i++) {
-                    Record record = recipients.get(i).store.record(ids.get(i));
-                    if (!recorded[i] && record != null) {
-                        recorded[i] = true;
-                        delivered++;
-                        totalLatency += mesh.now - started;
-                        totalHops += Envelope.MAX_HOPS - record.hopsLeft;
-                    }
+                Record record = recipients.get(i).store.record(ids.get(i));
+                if (!recorded[i] && record != null) {
+                    recorded[i] = true;
+                    delivered++;
+                    totalLatency += mesh.now - started;
+                    totalHops += Envelope.MAX_HOPS - record.hopsLeft;
                 }
             }
-            System.out.printf(java.util.Locale.ROOT, "%d,%d,%d,%.3f,%.1f,%.2f,%d,%d,%d,%d,%d%n",
-                    size, size, delivered, delivered / (double) size,
-                    delivered == 0 ? 0 : totalLatency / (double) delivered,
-                    delivered == 0 ? 0 : totalHops / (double) delivered,
-                    mesh.transfers, mesh.dropped, mesh.duplicates, mesh.queuePeak, mesh.bytes);
         }
+        System.out.printf(java.util.Locale.ROOT, "%s,%d,%d,%d,%.3f,%.1f,%.2f,%d,%d,%d,%d,%d%n",
+                scenario, size, size, delivered, delivered / (double) size,
+                delivered == 0 ? 0 : totalLatency / (double) delivered,
+                delivered == 0 ? 0 : totalHops / (double) delivered,
+                mesh.transfers, mesh.dropped, mesh.duplicates, mesh.queuePeak, mesh.bytes);
     }
 
     private interface Operation { void run() throws Exception; }

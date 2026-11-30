@@ -183,7 +183,7 @@ final class BluetoothMesh implements AutoCloseable {
     synchronized void disconnect(String address) {
         Set<String> allowed = remembered();
         allowed.remove(address);
-        prefs.edit().putStringSet("reconnect", allowed).apply();
+        prefs.edit().putStringSet("reconnect", allowed).remove("linkIdentity:" + address).apply();
         Connection current = links.get(address);
         if (current != null) closeSocket(current.socket);
     }
@@ -233,14 +233,19 @@ final class BluetoothMesh implements AutoCloseable {
                     if (other.peer != null && peer.id.equals(other.peer.id)) return;
                 }
                 connection.peer = peer;
-                if (initiator) {
+                String known = prefs.getString("linkIdentity:" + address, "");
+                boolean changed = !known.isEmpty() && !known.equals(peer.id);
+                if (initiator && !changed) {
                     Set<String> allowed = remembered();
-                    if (allowed.size() < MAX_DEVICES) {
+                    if (allowed.size() < MAX_DEVICES || allowed.contains(address)) {
                         allowed.add(address);
-                        prefs.edit().putStringSet("reconnect", allowed).apply();
+                        prefs.edit().putStringSet("reconnect", allowed)
+                                .putString("linkIdentity:" + address, peer.id).apply();
                     }
                 }
-                error = "";
+                error = changed ? "A remembered Bluetooth device presented a new GhostNet identity. "
+                        + "Compare the new fingerprint before adding it." : "";
+                if (changed) event("Identity changed", peer.id);
                 event("Connected", peer.id);
             }
             while (!isClosed() && socket.isConnected()) {
@@ -251,7 +256,7 @@ final class BluetoothMesh implements AutoCloseable {
                 } finally {
                     round.cancel(false);
                 }
-                if (initiator) Thread.sleep(1800);
+                Thread.sleep(1800);
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
