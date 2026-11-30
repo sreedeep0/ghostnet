@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -40,4 +42,35 @@ jobs:
         with:
           name: ghostnet-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Run Room and Keystore tests on Android
+        timeout-minutes: 12
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -n "$sdkmanager"
+          image="system-images;android-35;google_apis;x86_64"
+          tools_java="${JAVA_HOME_21_X64:-$JAVA_HOME}"
+          JAVA_HOME="$tools_java" "$sdkmanager" "$image"
+          printf 'no\n' | JAVA_HOME="$tools_java" "$(dirname "$sdkmanager")/avdmanager" create avd --name ghostnet-ci --package "$image" --force
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd ghostnet-ci -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          adb start-server
+          timeout 240 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || {
+            tail -100 out/emulator.log
+            exit 1
+          }
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          adb install -r app/build/outputs/apk/debug/app-debug.apk
+          adb shell am start -W -n net.ghostnet.app/.MainActivity
+          adb exec-out screencap -p > out/ghostnet-setup.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghostnet-android-validation
+          path: |
+            out/ghostnet-setup.png
+            app/build/outputs/androidTest-results/connected/debug/
           if-no-files-found: error

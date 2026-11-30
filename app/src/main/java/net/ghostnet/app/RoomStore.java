@@ -18,11 +18,15 @@ final class RoomStore implements MeshStore {
     private final GhostDatabase.Data data;
     private final Vault vault;
 
-    RoomStore(Context context, Vault vault) {
+    RoomStore(Context context, Vault vault) { this(context, vault, "ghostnet.db"); }
+
+    RoomStore(Context context, Vault vault, String databaseName) {
         this.vault = vault;
-        database = Room.databaseBuilder(context, GhostDatabase.class, "ghostnet.db").build();
+        database = Room.databaseBuilder(context, GhostDatabase.class, databaseName).build();
         data = database.data();
     }
+
+    void close() { database.close(); }
 
     @Override public void transaction(Transaction operation) throws IOException {
         database.beginTransaction();
