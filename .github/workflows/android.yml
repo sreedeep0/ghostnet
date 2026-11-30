@@ -10,15 +10,25 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Check hosted Android SDK
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$ANDROID_HOME/build-tools/35.0.1/apksigner"
+          printf 'ANDROID_HOME=%s\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Run JVM checks and simulation
+        run: |
+          mkdir -p out/core
+          find core/src -name '*.java' -print0 | xargs -0 javac --release 17 -Xlint:all -d out/core
+          java -cp out/core net.ghostnet.core.MeshChecks
+          java -cp out/core net.ghostnet.core.MeshChecks benchmark | tee out/benchmarks.csv
       - name: Test, lint and build
         run: ./gradlew --no-daemon :core:verifyMesh :app:lintDebug :app:assembleDebug
       - uses: actions/upload-artifact@v4

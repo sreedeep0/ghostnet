@@ -2,7 +2,8 @@ plugins { id("com.android.application") }
 
 android {
     namespace = "net.ghostnet.app"
-    compileSdk = 36
+    compileSdk = 35
+    buildToolsVersion = "35.0.1"
 
     defaultConfig {
         applicationId = "net.ghostnet.app"
