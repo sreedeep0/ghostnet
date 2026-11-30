@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">GhostNet</string>
+    <style name="Theme.GhostNet" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#416A55</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#D3E8D9</item>
+    </style>
+</resources>
