@@ -5,7 +5,7 @@ The native Android text-messaging implementation is ready for physical-device va
 ## Verification
 
 - The JDK and Gradle suites each passed all 32 core assertions. They cover framed messaging, relay restart, a partition, loops, duplicates, loss, hop limits and crypto checks.
-- The hosted Android build passed lint and assembled a signed debug APK. Android emulator storage and Keystore results and the APK are available under [Actions](https://github.com/sreedeep0/ghostnet/actions).
+- The hosted Android build passed lint and assembled a signed debug APK. The [Android 15 emulator run](https://github.com/sreedeep0/ghostnet/actions/runs/46422394329) passed all three Room and Keystore tests and launched the app. The APK and validation artifacts are attached to that run.
 - The [benchmark report](docs/BENCHMARKS.md) records all measured cases, including the unreachable topology and the in-budget 50-node topology.
 - Real-phone discovery, connection, relaying, screen lock, range, battery use and reconnect validation are pending.
 - Groups, file transfers, QR contact exchange and other transports are future work.

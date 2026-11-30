@@ -35,4 +35,6 @@ The app uses Java 17, native Android Material 3 views, Room, Android Keystore an
 
 [Architecture](docs/ARCHITECTURE.md) · [Wire protocol](docs/PROTOCOL.md) · [Routing](docs/ROUTING.md) · [Security](docs/SECURITY.md) · [Android limits](docs/ANDROID_LIMITATIONS.md) · [Demo](docs/DEMO_GUIDE.md) · [Interview prep](docs/INTERVIEW_PREPARATION.md) · [Resume](docs/RESUME.md)
 
-This text messaging build covers direct and relayed private conversations. Group chats, attachment transfers, QR scanning and additional transports are future work. Capture app screenshots after running it on Android.
+This text messaging build covers direct and relayed private conversations. Group chats, attachment transfers, QR scanning and additional transports are future work.
+
+The Android 15 emulator run launched the app and captured its setup screen. [Download the screenshot and test report](https://github.com/sreedeep0/ghostnet/actions/runs/46422394329/artifacts/15380261802).
